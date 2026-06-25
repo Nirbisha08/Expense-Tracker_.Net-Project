@@ -1,0 +1,67 @@
+@model IEnumerable<Expense_Tracker.Models.Category>
+
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Categories</h4>
+    <a asp-action="AddOrEdit" class="btn btn-success btn-sm">+ New Category</a>
+</div>
+
+@Html.AntiForgeryToken()
+
+<div class="row">
+    <div class="col-md-7">
+        <ejs-grid id="categories" datasource="@Model" gridLines="None" allowSorting="true" allowPaging="true">
+            <e-grid-pagesettings pageSize="10"></e-grid-pagesettings>
+            <e-grid-columns>
+                <e-grid-column headerText="Category" field="TitleWithIcon"></e-grid-column>
+                <e-grid-column headerText="Type" template="#typeColumnTemplate" width="150px"></e-grid-column>
+                <e-grid-column headerText="Actions" template="#actionsColumnTemplate" width="150"></e-grid-column>
+            </e-grid-columns>
+        </ejs-grid>
+    </div>
+    <div class="col-md-5">
+        <div class="widget h-100 d-flex justify-content-center align-items-center" style="min-height: 300px;">
+            <i class="fa-solid fa-shapes fa-2xl" style="font-size: 3rem;"></i>
+        </div>
+    </div>
+</div>
+
+<script id="typeColumnTemplate" type="text/x-template">
+    ${if(Type=="Income")}
+        <span class="badge bg-success">${Type}</span>
+    ${else if(Type=="Expense")}
+        <span class="badge bg-danger">${Type}</span>
+    ${/if}
+</script>
+
+<script id="actionsColumnTemplate" type="text/x-template">
+    <div class="d-flex gap-2">
+        <a href="/Category/AddOrEdit/${CategoryId}" class="btn btn-sm btn-outline-primary" title="Edit">
+            <i class="fa-solid fa-pen-to-square"></i>
+        </a>
+        <button onclick="deleteCategory(${CategoryId})" class="btn btn-sm btn-outline-danger" title="Delete">
+            <i class="fa-solid fa-trash"></i>
+        </button>
+    </div>
+</script>
+
+@section Scripts {
+    <script>
+        function deleteCategory(id) {
+            if (!confirm('Are you sure you want to delete this category?')) return;
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/Category/Delete/' + id;
+            var token = document.createElement('input');
+            token.type = 'hidden';
+            token.name = '__RequestVerificationToken';
+            token.value = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            form.appendChild(token);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    </script>
+}

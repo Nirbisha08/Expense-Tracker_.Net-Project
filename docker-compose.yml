@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_server
+    platform: linux/amd64
+    restart: always
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=Nirbisha08
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+
+  dbgate:
+    image: dbgate/dbgate
+    container_name: sql_manager
+    restart: always
+    ports:
+      - "14300:3000"
+    environment:
+      - CONNECTIONS=mssql
+      - LABEL_mssql=ExpenseTrackerDB
+      - SERVER_mssql=mssql
+      - USER_mssql=sa
+      - PASSWORD_mssql=Nirbisha08
+      - ENGINE_mssql=mssql@dbgate-plugin-mssql
+    depends_on:
+      - mssql
+
+volumes:
+  mssql-data:
